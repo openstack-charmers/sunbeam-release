@@ -696,7 +696,13 @@ def promote(
         ("rabbitmq-k8s", ["rabbitmq-k8s"]),
         ("designate-bind-k8s", ["designate-bind-k8s"]),
     ]
+    openstack_version = tuple(
+        map(int, TRACKS[release]["openstack"].split("."))
+    )
     for track_name, charms in charm_groups:
+        # Standalone OVN charms are unsupported from OpenStack 2026.1 onwards.
+        if track_name == "ovn" and openstack_version >= (2026, 1):
+            continue
         track = TRACKS[release].get(track_name)
         if track is None:
             continue
